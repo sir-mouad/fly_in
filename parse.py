@@ -1,0 +1,107 @@
+import sys
+import re
+
+
+class Parse:
+
+    def get_path(self):
+        try:
+            path = sys.argv[1]
+        except IndexError as e:
+            print("Error: give the path of config")
+            sys.exit(1)
+        return path
+
+    def parse_config(self, path):
+        hubs = {}
+        connections = {}
+        nb_drones = 0
+        supported_zones = ["normal", "blocked", "restricted", "priority"]
+
+        with open(path, "r") as f:
+            for line in f:
+                if line.startswith("#") or line.strip() == "":
+                    continue
+                elif line.startswith("nb_drones"):
+                    match = re.fullmatch(r"nb_drones:\s*(\d+)", line.strip())
+                    if not match:
+                        raise ValueError("Error: nb_drones wrong")
+                    nb_drones = int(match.group(1))
+                elif line.startswith(("start_hub", "hub", "end_hub")):
+                    match = re.fullmatch(
+                        r"(\w+):\s*(\w+)\s+(-?\d+)\s+(-?\d+)\s*(?:\[(.*)\])?", line.strip())
+                    if not match:
+                        raise ValueError(f"something wrong in: {line}")
+                    prefix, name, x, y, attr_str = match.groups()
+                    attrs = dict(re.findall(r"(\w+)=(\w+)",
+                                 attr_str)) if attr_str else {}
+                    if "max_drones" in attrs:
+                        attrs["max_drones"] = int(attrs["max_drones"])
+                    if "zone" not in attrs:
+                        attrs["zone"] = "normal"
+                    if "color" not in attrs:
+                        attrs["color"] = "none"
+                    if "max_drones" not in attrs:
+                        attrs["max_drones"] = 1
+                    if attrs["zone"] not in supported_zones:
+                        raise ValueError(
+                            f"Error: use type zone not supported in <<{line.strip()}>>")
+                    if attrs["max_drones"] <= 0:
+                        raise ValueError("Error: max_drones most positive")
+                    if name in hubs:
+                        raise ValueError(
+                            f"Error: duplicate name of zone in <<{line.strip()}>>")
+                    hubs[name] = {"prefix": prefix, "x": int(
+                        x), "y": int(y), "attrs": attrs}
+                elif line.startswith("connection"):
+                    match = re.fullmatch(
+                        r"connection:\s*(\w+)-(\w+)\s*(?:\[(.*)\])?", line.strip())
+                    if not match:
+                        raise ValueError(f"something wrong in: {line}")
+                    zone_a, zone_b, attr_str = match.groups()
+                    attrs = dict(re.findall(r"(\w+)=(\w+)", attr_str)
+                                 ) if attr_str else {}
+                    if "max_link_capacity" in attrs:
+                        attrs["max_link_capacity"] = int(
+                            attrs["max_link_capacity"])
+                        if attrs["max_link_capacity"] <= 0:
+                            raise ValueError(
+                                "Error: max_link_capacity most positive")
+                    if "max_link_capacity" not in attrs:
+                        attrs["max_link_capacity"] = 1
+                    if zone_a not in hubs or zone_b not in hubs:
+                        raise ValueError(
+                            f"zone connection not found in <<{line.strip()}>>")
+                    key = "-".join(sorted([zone_a, zone_b]))
+                    if key in connections:
+                        raise ValueError(
+                            f"Error: duplicate connections in <<{line.strip()}>>")
+                    connections[key] = {"zone_a": zone_a,
+                                        "zone_b": zone_b, "attrs": attrs}
+                else:
+                    raise ValueError(
+                        f"Error: something wrong in <<{line.strip()}>>")
+        return {
+            "nb_drones": nb_drones,
+            "hubs": hubs,
+            "connections": connections,
+        }
+
+    def check_hubs(self, hubs):
+        start_i = 0
+        end_i = 0
+        start_name = ""
+        end_name = ""
+        for hub in hubs:
+            if hubs[hub]["prefix"] == "start_hub":
+                start_name = hub
+                start_i += 1
+            if hubs[hub]["prefix"] == "end_hub":
+                end_name = hub
+                end_i += 1
+        if start_i == 0 or end_i == 0:
+            raise ValueError("Error: start or end hubs not find")
+        if start_i > 1 or end_i > 1:
+            raise ValueError("Error: start or end hubs more that 1")
+
+        return start_name, end_name
