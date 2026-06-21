@@ -49,7 +49,7 @@ hub: overflow_hell6 9 -1 [zone=restricted color=maroon max_drones=2]
 
 # === LAYER 3: The False Hope Section ===
 # Priority zones that lead to more traps
-hub: false_hope1 10 0 [zone=priority color=gold max_drones=3]
+hub: false_hope1 10 0 [zone=priority color=gold max_drones=50]
 hub: false_hope2 11 0 [zone=priority color=gold max_drones=2]
 hub: false_hope3 12 0 [zone=priority color=gold max_drones=1]
 

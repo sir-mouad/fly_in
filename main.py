@@ -19,8 +19,13 @@ if __name__ == "__main__":
     connections = config["connections"]
     zones = {}
     for name, info in hubs.items():
-        zones["name"] = Zone(info["prefix"], name, info["x"], info["y"],
-                             info["attrs"]["color"], info["attrs"]["max_drones"], info["attrs"]["zone"], 0)
+        if info["prefix"] == "start_hub":
+            zones["name"] = Zone(info["prefix"], name, info["x"], info["y"],
+                                 info["attrs"]["color"], info["attrs"]["max_drones"], info["attrs"]["zone"], 0, 0)
+        else:
+            zones["name"] = Zone(info["prefix"], name, info["x"], info["y"],
+                                 info["attrs"]["color"], info["attrs"]["max_drones"], info["attrs"]["zone"], 0, float("inf"))
+
     drones = {}
     for i in range(1, nb_drones + 1):
         drones[i] = Drone(i, start_name, "waiting", [], None, 0)
