@@ -9,3 +9,10 @@ class Drone:
         self.path = path
         self.target = target
         self.turns_remaining = turns_remaining
+
+    
+
+    def move(self):
+        self.target += 1
+        self.current_position = self.path[self.target]
+
