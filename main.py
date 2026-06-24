@@ -27,12 +27,14 @@ if __name__ == "__main__":
     algo = Algo(zones, connection_obj, start_name, end_name)
     previous = algo.run()
     path = algo.path_finder(previous)
+    # algo.find_multiple_path()
     drones = {}
     for i in range(1, nb_drones + 1):
         drones[i] = Drone(i, start_name, "waiting", path, 0, 0)
     sim = Simulation(zones, connection_obj, drones,
                      nb_drones, start_name, end_name, 0, 0)
     sim.run(path)
-# except Exception as e:
+    print(sim.current_turn)
+# # except Exception as e:
     #     print(e)
     #     sys.exit(1)

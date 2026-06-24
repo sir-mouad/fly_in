@@ -55,6 +55,7 @@ class Algo:
                     previous[neigh] = current
             unvesited.remove(current)
             vesited.add(current)
+            print(unvesited)
 
         return previous
 
@@ -65,5 +66,8 @@ class Algo:
             path.append(zone)
             zone = previous[zone]
         path.append(self.start_name)
-
+        
         return path[::-1]
+    
+
+
