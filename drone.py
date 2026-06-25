@@ -2,8 +2,8 @@
 
 class Drone:
 
-    def __init__(self, id, current_position, status, path, target, turns_remaining):
-        self.id = id
+    def __init__(self, id_d, current_position, status, path=[], target=0, turns_remaining=0):
+        self.id_d = id_d
         self.current_position = current_position
         self.status = status
         self.path = path

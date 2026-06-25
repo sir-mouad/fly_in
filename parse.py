@@ -76,7 +76,7 @@ class Parse:
                     if key in connections:
                         raise ValueError(
                             f"Error: duplicate connections in <<{line.strip()}>>")
-                    connections[key] = {"zone_a": zone_a,
+                    connections[f"{zone_a}-{zone_b}"] = {"zone_a": zone_a,
                                         "zone_b": zone_b, "attrs": attrs}
                 else:
                     raise ValueError(

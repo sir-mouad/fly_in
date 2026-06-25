@@ -16,25 +16,33 @@ if __name__ == "__main__":
     hubs = config["hubs"]
     nb_drones = config["nb_drones"]
     connections = config["connections"]
+
     zones = {}
     for name, info in hubs.items():
         zones[name] = Zone(info["prefix"], name, info["x"], info["y"],
                            info["attrs"]["color"], info["attrs"]["max_drones"], info["attrs"]["zone"], 0)
+
     connection_obj = {}
     for key, info in connections.items():
         connection_obj[key] = Connection(
             info["zone_a"], info["zone_b"], info["attrs"]["max_link_capacity"], )
-    algo = Algo(zones, connection_obj, start_name, end_name)
-    previous = algo.run()
-    path = algo.path_finder(previous)
-    # algo.find_multiple_path()
+
+    sim = Simulation(zones, connection_obj, None,
+                     nb_drones, start_name, end_name)
+
+    algo = Algo(zones, connection_obj, start_name, end_name, sim)
+    path_cond = algo.mult_path_find()
+
     drones = {}
-    for i in range(1, nb_drones + 1):
-        drones[i] = Drone(i, start_name, "waiting", path, 0, 0)
-    sim = Simulation(zones, connection_obj, drones,
-                     nb_drones, start_name, end_name, 0, 0)
-    sim.run(path)
-    print(sim.current_turn)
+    i = 1
+    while i <= nb_drones:
+        for path in sim.paths:
+            for j in range(path_cond[f"{path}"]['min_capacity']):
+                if i <= nb_drones:
+                    drones[i] = Drone(i, start_name, "waiting", path)
+                    i += 1
+    sim.drones = drones
+    sim.run()
 # # except Exception as e:
     #     print(e)
     #     sys.exit(1)
