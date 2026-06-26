@@ -81,6 +81,12 @@ class Algo:
             if self.zones[z].name is not self.start_name and self.zones[z].name is not self.end_name:
                 self.extra_cost[z] += 1000
 
+    def cost_of_path(self, path):
+        path_cost = 0
+        for zone in path:
+            path_cost += self.cost_of(self.zones[zone].zone_t, True)   
+        return path_cost     
+
     def merging_path(self):
         path_cond = {}
         for path in self.sim.paths:
@@ -109,7 +115,14 @@ class Algo:
             new_path = self.path_finder(previous)
             if new_path in self.sim.paths:
                 break
-            self.sim.paths.append(new_path)
+            if len(self.sim.paths) == 1:
+                if self.cost_of_path(new_path) <= self.cost_of_path(self.sim.paths[0]) * 1.38 and len(new_path) <= len(self.sim.paths[0]) + 1:
+                    self.sim.paths.append(new_path)
+                else:
+                    self.add_penalty(new_path)
+                    continue
+            if len(self.sim.paths) == 0:
+                self.sim.paths.append(new_path)
             self.add_penalty(new_path)
         path_cond = self.merging_path()
         self.sim.paths = sorted(self.sim.paths, key=lambda path: (
