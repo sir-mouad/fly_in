@@ -1,7 +1,9 @@
 
 
 class Zone:
-    def __init__(self, prefix, name, x, y, color, max_drones, zone_t, current_drones):
+    def __init__(self, prefix: str, name: str, x: int, y: int, color: str,
+                 max_drones: int, zone_t: str):
+
         self.prefix = prefix
         self.name = name
         self.x = x
@@ -9,4 +11,4 @@ class Zone:
         self.color = color
         self.max_drones = max_drones
         self.zone_t = zone_t
-        self. current_drones = current_drones
+        self. current_drones = 0

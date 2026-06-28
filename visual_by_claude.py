@@ -47,7 +47,8 @@ class Visualizer:
     def get_color(self, color_name):
         return COLOR_MAP.get(color_name, (160, 160, 160))
 
-    def draw_text_with_bg(self, text, pos, font, fg=(255, 255, 255), bg=(20, 20, 20)):
+    def draw_text_with_bg(self, text, pos, font,
+                          fg=(255, 255, 255), bg=(20, 20, 20)):
         label = font.render(text, True, fg)
         rect = label.get_rect(center=pos)
         bg_rect = rect.inflate(6, 4)
@@ -59,7 +60,7 @@ class Visualizer:
             a = self.zones[conn.zone_a]
             b = self.zones[conn.zone_b]
             pygame.draw.line(self.screen, (120, 120, 120),
-                              self.zone_pos(a), self.zone_pos(b), 2)
+                             self.zone_pos(a), self.zone_pos(b), 2)
 
         for zone in self.zones.values():
             pos = self.zone_pos(zone)
@@ -133,7 +134,8 @@ class Visualizer:
             self.draw_drones()
 
             label = self.font.render(
-                f"Turn: {self.turn}/{len(self.turn_log)}  (SPACE=next, arrows/drag=pan)",
+                f"Turn: {self.turn}/{len(self.turn_log)}  (SPACE=next, arrows"
+                "/drag=pan)",
                 True, (255, 255, 255))
             self.screen.blit(label, (10, 10))
 

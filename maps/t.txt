@@ -1,0 +1,17 @@
+nb_drones: 3
+start_hub: start 0 0 [color=green max_drones=2]
+hub: get1 1 1 [color=blue]
+hub: get2 1 -1 [color=blue]
+hub: get3 1 0 [color=blue]
+hub: restrict 2 0 [color=red max_drones=3]
+end_hub: end 3 0 [color=yellow max_drones=3 zone=blocked]
+
+
+
+connection: start-get1
+connection: start-get2
+connection: start-get3
+connection: get1-restrict
+connection: get2-restrict
+connection: get3-restrict
+connection: restrict-end [max_link_capacity=3]

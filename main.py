@@ -5,47 +5,52 @@ from drone import Drone
 from connection import Connection
 from simulation import Simulation
 from algo import Algo
-from visual_by_claude import Visualizer
+from color import Color
 
 
 if __name__ == "__main__":
-    # try:
-    par = Parse()
-    path = par.get_path()
-    config = par.parse_config(path)
-    start_name, end_name = par.check_hubs(config["hubs"])
-    hubs = config["hubs"]
-    nb_drones = config["nb_drones"]
-    connections = config["connections"]
+    try:
+        par = Parse()
+        path = par.get_path()
+        config = par.parse_config(path)
+        start_name, end_name = par.check_hubs(config["hubs"])
+        hubs = config["hubs"]
+        nb_drones = config["nb_drones"]
+        connections = config["connections"]
 
-    zones = {}
-    for name, info in hubs.items():
-        zones[name] = Zone(info["prefix"], name, info["x"], info["y"],
-                           info["attrs"]["color"], info["attrs"]["max_drones"], info["attrs"]["zone"], 0)
+        zones = {}
+        for name, info in hubs.items():
+            zones[name] = Zone(info["prefix"], name, info["x"],
+                               info["y"], info["attrs"]["color"],
+                               info["attrs"]["max_drones"],
+                               info["attrs"]["zone"])
 
-    connection_obj = {}
-    for key, info in connections.items():
-        connection_obj[key] = Connection(
-            info["zone_a"], info["zone_b"], info["attrs"]["max_link_capacity"], )
+        connection_obj = {}
+        for key, info in connections.items():
+            connection_obj[key] = Connection(
+                info["zone_a"], info["zone_b"],
+                info["attrs"]["link_capacity"], )
 
-    sim = Simulation(zones, connection_obj, None,
-                     nb_drones, start_name, end_name)
+        color = Color(zones)
 
-    algo = Algo(zones, connection_obj, start_name, end_name, sim)
-    path_cond = algo.mult_path_find()
+        sim = Simulation(zones, connection_obj, None,
+                         nb_drones, start_name, end_name, color)
 
-    drones = {}
-    i = 1
-    while i <= nb_drones:
-        for path in sim.paths:
-            for j in range(path_cond[f"{path}"]['min_capacity']):
-                if i <= nb_drones:
-                    drones[i] = Drone(i, start_name, "waiting", path)
-                    i += 1
-    sim.drones = drones
-    sim.run()
-    # vis = Visualizer(zones, connection_obj, drones, sim.turn_log)
-    # vis.run()
-# # except Exception as e:
-    #     print(e)
-    #     sys.exit(1)
+        algo = Algo(zones, connection_obj, start_name, end_name, sim)
+        path_cond = algo.mult_path_find()
+
+        drones = {}
+        i = 1
+        while i <= nb_drones:
+            for path in sim.paths:
+                for j in range(path_cond[f"{path}"]['min_capacity']):
+                    if i <= nb_drones:
+                        drones[i] = Drone(i, start_name, "waiting", path)
+                        i += 1
+
+        sim.drones = drones
+        sim.run()
+
+    except Exception as e:
+        print(e)
+        sys.exit(1)
