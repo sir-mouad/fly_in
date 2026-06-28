@@ -5,6 +5,7 @@ from drone import Drone
 from connection import Connection
 from simulation import Simulation
 from algo import Algo
+from visual_by_claude import Visualizer
 
 
 if __name__ == "__main__":
@@ -43,6 +44,8 @@ if __name__ == "__main__":
                     i += 1
     sim.drones = drones
     sim.run()
+    # vis = Visualizer(zones, connection_obj, drones, sim.turn_log)
+    # vis.run()
 # # except Exception as e:
     #     print(e)
     #     sys.exit(1)

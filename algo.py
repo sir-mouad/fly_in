@@ -1,14 +1,14 @@
 
 
 class Algo:
-    def __init__(self, zones, connection_obj, start_name, end_name, sim, distances={}, extra_cost={}):
+    def __init__(self, zones, connection_obj, start_name, end_name, sim):
         self.zones = zones
         self.connection_obj = connection_obj
         self.start_name = start_name
         self.end_name = end_name
         self.sim = sim
-        self.distances = distances
-        self.extra_cost = extra_cost
+        self.distances = {}
+        self.extra_cost = {}
 
     def start_distances(self):
         for zone_obj in self.zones.values():
@@ -69,7 +69,7 @@ class Algo:
     def path_finder(self, previous):
         zone = self.end_name
         path = []
-        while zone is not self.start_name:
+        while zone != self.start_name:
             path.append(zone)
             zone = previous[zone]
         path.append(self.start_name)
@@ -78,7 +78,7 @@ class Algo:
 
     def add_penalty(self, path):
         for z in path:
-            if self.zones[z].name is not self.start_name and self.zones[z].name is not self.end_name:
+            if self.zones[z].name != self.start_name and self.zones[z].name != self.end_name:
                 self.extra_cost[z] += 1000
 
     def cost_of_path(self, path):
@@ -116,7 +116,7 @@ class Algo:
             if new_path in self.sim.paths:
                 break
             if len(self.sim.paths) == 1:
-                if self.cost_of_path(new_path) <= self.cost_of_path(self.sim.paths[0]) * 1.38 and len(new_path) <= len(self.sim.paths[0]) + 1:
+                if len(new_path) <= len(self.sim.paths[0]) + 1:
                     self.sim.paths.append(new_path)
                 else:
                     self.add_penalty(new_path)
