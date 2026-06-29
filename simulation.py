@@ -5,8 +5,11 @@ from color import Color
 
 
 class Simulation:
-    def __init__(self, zones: dict[str, Zone], connection_obj: dict[str, Connection], drones: dict[int, Drone], nb_drones: int, start_name: str,
-                 end_name: str, color: Color):
+    def __init__(self, zones: dict[str, Zone],
+                 connection_obj: dict[str, Connection],
+                 drones: dict[int, Drone] | None, nb_drones: int,
+                 start_name: str, end_name: str, color: Color) -> None:
+        """Turn-based engine moving drones from start zone to end zone."""
         self.zones = zones
         self.connection_obj = connection_obj
         self.drones = drones
@@ -20,6 +23,7 @@ class Simulation:
         self.turn_log: list = []
 
     def print_move_log(self, move_log: dict[int, str]) -> None:
+        """Print one turn's drone movements, colored by destination zone."""
         log: str = ""
         for id_d, zone in move_log.items():
             if "-" in zone:
@@ -34,10 +38,12 @@ class Simulation:
         print(log)
 
     def reset_connection_drone(self) -> None:
+        """Reset the in-transit drone count on every connection."""
         for conn in self.connection_obj.values():
             conn.drone_in = 0
 
-    def find_connection_key(self, zone_a, zone_b) -> str:
+    def find_connection_key(self, zone_a: str, zone_b: str) -> str:
+        """Return the connection key linking two zones, in either order."""
         if f"{zone_a}-{zone_b}" in self.connection_obj:
             return f"{zone_a}-{zone_b}"
         if f"{zone_b}-{zone_a}" in self.connection_obj:
@@ -45,6 +51,8 @@ class Simulation:
         raise KeyError(f"No connection found between {zone_a} and {zone_b}")
 
     def mark_in_transit_connections(self) -> None:
+        """Mark connections used by drones in transit to restricted zones."""
+        assert self.drones is not None
         for drone in self.drones.values():
             if drone.status == "in_transit":
                 key = self.find_connection_key(
@@ -52,10 +60,13 @@ class Simulation:
                 self.connection_obj[key].drone_in += 1
 
     def deliver(self, drone: Drone) -> None:
+        """Mark a drone as delivered and increment the delivered counter."""
         drone.status = "delivered"
         self.delivered_count += 1
 
     def run(self) -> None:
+        """Run the turn-by-turn simulation until every drone is delivered."""
+        assert self.drones is not None
         while self.delivered_count < self.nb_drones:
             move_log: dict = {}
             self.reset_connection_drone()

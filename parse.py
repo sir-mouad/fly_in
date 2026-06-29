@@ -5,6 +5,7 @@ import re
 class Parse:
 
     def get_path(self) -> str:
+        """Return the config file path passed as a command line argument."""
         try:
             path = sys.argv[1]
         except IndexError:
@@ -12,10 +13,11 @@ class Parse:
             sys.exit(1)
         return path
 
-    def parse_config(self, path):
-        hubs = {}
-        connections = {}
-        nb_drones = 0
+    def parse_config(self, path: str) -> dict:
+        """Parse the config file into hubs, connections and nb_drones."""
+        hubs: dict = {}
+        connections: dict = {}
+        nb_drones: int = 0
         supported_zones = ["normal", "blocked", "restricted", "priority"]
 
         with open(path, "r") as f:
@@ -65,14 +67,14 @@ class Parse:
                     zone_a, zone_b, attr_str = match.groups()
                     attrs = dict(re.findall(r"(\w+)=(\w+)", attr_str)
                                  ) if attr_str else {}
-                    if "link_capacity" in attrs:
-                        attrs["link_capacity"] = int(
-                            attrs["link_capacity"])
-                        if attrs["link_capacity"] <= 0:
+                    if "max_link_capacity" in attrs:
+                        attrs["max_link_capacity"] = int(
+                            attrs["max_link_capacity"])
+                        if attrs["max_link_capacity"] <= 0:
                             raise ValueError(
-                                "Error: link_capacity most positive")
-                    if "link_capacity" not in attrs:
-                        attrs["link_capacity"] = 1
+                                "Error: max_link_capacity most positive")
+                    if "max_link_capacity" not in attrs:
+                        attrs["max_link_capacity"] = 1
                     if zone_a not in hubs or zone_b not in hubs:
                         raise ValueError(
                             f"zone connection not found in <<{line.strip()}>>")
@@ -95,7 +97,9 @@ class Parse:
             "connections": connections,
         }
 
-    def check_hubs(self, hubs):
+    def check_hubs(self, hubs: dict) -> tuple[str, str]:
+        """Validate exactly one start and one end hub exist and
+            return their names."""
         start_i = 0
         end_i = 0
         start_name = ""

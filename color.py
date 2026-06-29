@@ -3,11 +3,14 @@ from zone import Zone
 
 class Color:
 
-    def __init__(self, zones: dict[str, Zone]):
+    def __init__(self, zones: dict[str, Zone]) -> None:
+        """Store zones so their names can be printed
+            in their assigned color."""
         self.zones = zones
 
     def pint_zone(self, zone: str) -> str:
-        color_rbg: dict[str, tuple[int, int ,int]] = {
+        """Return the zone name wrapped in an ANSI color escape code."""
+        color_rbg: dict[str, tuple[int, int, int]] = {
             "none":       (255, 255, 255),
             "white":      (255, 255, 255),
             "black":      (0, 0, 0),

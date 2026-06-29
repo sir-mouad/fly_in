@@ -29,7 +29,7 @@ if __name__ == "__main__":
         for key, info in connections.items():
             connection_obj[key] = Connection(
                 info["zone_a"], info["zone_b"],
-                info["attrs"]["link_capacity"], )
+                info["attrs"]["max_link_capacity"])
 
         color = Color(zones)
 
@@ -50,7 +50,6 @@ if __name__ == "__main__":
 
         sim.drones = drones
         sim.run()
-
     except Exception as e:
         print(e)
         sys.exit(1)
