@@ -7,15 +7,16 @@ from simulation import Simulation
 from algo import Algo
 from color import Color
 
+
 if __name__ == "__main__":
     try:
         par = Parse()
         path = par.get_path()
         config = par.parse_config(path)
-        start_name, end_name = par.check_hubs(config["hubs"])
         hubs = config["hubs"]
         nb_drones = config["nb_drones"]
         connections = config["connections"]
+        start_name, end_name = par.check_hubs(config["hubs"], nb_drones)
 
         zones = {}
         for name, info in hubs.items():
@@ -23,6 +24,7 @@ if __name__ == "__main__":
                                info["y"], info["attrs"]["color"],
                                info["attrs"]["max_drones"],
                                info["attrs"]["zone"])
+        zones[start_name].current_drones = nb_drones
 
         connection_obj = {}
         for key, info in connections.items():

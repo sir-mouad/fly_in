@@ -49,7 +49,8 @@ class Parse:
                         attrs["max_drones"] = int(attrs["max_drones"])
                     if "zone" not in attrs:
                         attrs["zone"] = "normal"
-                    if "color" not in attrs or attrs["color"] not in Color.color_rbg:
+                    if "color" not in attrs or attrs["color"] \
+                            not in Color.color_rbg:
                         attrs["color"] = "none"
                     if "max_drones" not in attrs:
                         attrs["max_drones"] = 1
@@ -108,7 +109,7 @@ class Parse:
             "connections": connections,
         }
 
-    def check_hubs(self, hubs: dict) -> tuple[str, str]:
+    def check_hubs(self, hubs: dict, nb_drones: int) -> tuple[str, str]:
         """Validate exactly one start and one end hub exist and
             return their names."""
         start_i = 0
@@ -121,11 +122,13 @@ class Parse:
                     raise ValueError("Error: impossible config")
                 start_name = hub
                 start_i += 1
+                hubs[hub]["attrs"]["max_drones"] = nb_drones
             if hubs[hub]["prefix"] == "end_hub":
                 if hubs[hub]["attrs"]["zone"] == "blocked":
                     raise ValueError("Error: impossible config")
                 end_name = hub
                 end_i += 1
+                hubs[hub]["attrs"]["max_drones"] = nb_drones
         if start_i == 0 or end_i == 0:
             raise ValueError("Error: start or end hubs not find")
         if start_i > 1 or end_i > 1:

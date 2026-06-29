@@ -62,7 +62,6 @@ class Color:
         "charcoal":   (54, 69, 79),
         "rainbow":    (255, 0, 127)}
 
-
     def pint_zone(self, zone: str) -> str:
         """Return the zone name wrapped in an ANSI color escape code."""
         r, b, g = self.color_rbg[self.zones[zone].color]
