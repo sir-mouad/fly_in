@@ -7,7 +7,6 @@ from simulation import Simulation
 from algo import Algo
 from color import Color
 
-
 if __name__ == "__main__":
     try:
         par = Parse()
@@ -50,6 +49,7 @@ if __name__ == "__main__":
 
         sim.drones = drones
         sim.run()
+        print(f"num_turns: {sim.current_turn}")
     except Exception as e:
         print(e)
         sys.exit(1)

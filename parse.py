@@ -1,5 +1,6 @@
 import sys
 import re
+from color import Color
 
 
 class Parse:
@@ -19,30 +20,36 @@ class Parse:
         connections: dict = {}
         nb_drones: int = 0
         supported_zones = ["normal", "blocked", "restricted", "priority"]
-
+        index = 0
         with open(path, "r") as f:
             for line in f:
                 if line.startswith("#") or line.strip() == "":
                     continue
                 elif line.startswith("nb_drones"):
+                    index += 1
                     match = re.fullmatch(r"nb_drones:\s*(\d+)", line.strip())
+                    if index != 1:
+                        raise ValueError("Error: The first line must define "
+                                         "the number of drones using nb_drones"
+                                         )
                     if not match:
                         raise ValueError("Error: nb_drones wrong")
                     nb_drones = int(match.group(1))
                 elif line.startswith(("start_hub", "hub", "end_hub")):
+                    index += 1
                     match = re.fullmatch(
                         r"(\w+):\s*(\w+)\s+(-?\d+)\s+(-?\d+)\s*(?:\[(.*)\])?",
                         line.strip())
                     if not match:
-                        raise ValueError(f"something wrong in: {line}")
+                        raise ValueError(f"something wrong in: {line.strip()}")
                     prefix, name, x, y, attr_str = match.groups()
-                    attrs = dict(re.findall(r"(\w+)=(\w+)",
+                    attrs = dict(re.findall(r"(\w+)=(-?\w+)",
                                  attr_str)) if attr_str else {}
                     if "max_drones" in attrs:
                         attrs["max_drones"] = int(attrs["max_drones"])
                     if "zone" not in attrs:
                         attrs["zone"] = "normal"
-                    if "color" not in attrs:
+                    if "color" not in attrs or attrs["color"] not in Color.color_rbg:
                         attrs["color"] = "none"
                     if "max_drones" not in attrs:
                         attrs["max_drones"] = 1
@@ -51,7 +58,8 @@ class Parse:
                             "Error: use type zone not supported in "
                             f"<<{line.strip()}>>")
                     if attrs["max_drones"] <= 0:
-                        raise ValueError("Error: max_drones most positive")
+                        raise ValueError("Error: max_drones most positive in:"
+                                         f"{line.strip()}")
                     if name in hubs:
                         raise ValueError(
                             "Error: duplicate name of zone in "
@@ -59,13 +67,14 @@ class Parse:
                     hubs[name] = {"prefix": prefix, "x": int(
                         x), "y": int(y), "attrs": attrs}
                 elif line.startswith("connection"):
+                    index += 1
                     match = re.fullmatch(
                         r"connection:\s*(\w+)-(\w+)\s*(?:\[(.*)\])?",
                         line.strip())
                     if not match:
                         raise ValueError(f"something wrong in: {line}")
                     zone_a, zone_b, attr_str = match.groups()
-                    attrs = dict(re.findall(r"(\w+)=(\w+)", attr_str)
+                    attrs = dict(re.findall(r"(\w+)=(-?\d+)", attr_str)
                                  ) if attr_str else {}
                     if "max_link_capacity" in attrs:
                         attrs["max_link_capacity"] = int(
@@ -91,6 +100,8 @@ class Parse:
                         f"Error: something wrong in <<{line.strip()}>>")
         if not connections:
             raise ValueError("Error: forget connections")
+        if not nb_drones:
+            raise ValueError("Error: wa")
         return {
             "nb_drones": nb_drones,
             "hubs": hubs,

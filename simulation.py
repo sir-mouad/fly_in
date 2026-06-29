@@ -123,5 +123,3 @@ class Simulation:
             self.current_turn += 1
             self.print_move_log(move_log)
             self.turn_log.append(move_log)
-
-        print(f"num_turns: {self.current_turn}")
