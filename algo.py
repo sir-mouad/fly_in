@@ -158,6 +158,6 @@ class Algo:
         path_cond = self.merging_path()
         self.sim.paths = sorted(self.sim.paths, key=lambda path: (
             path_cond[f"{path}"]["path_cost"],
-            path_cond[f"{path}"]["num_priority"],
-            path_cond[f"{path}"]["min_capacity"]))
+            -path_cond[f"{path}"]["num_priority"],
+            -path_cond[f"{path}"]["min_capacity"]))
         return path_cond

@@ -104,8 +104,7 @@ class Simulation:
 
                 self.connection_obj[current_connection].drone_in += 1
 
-                if next_zone.zone_t == "restricted" and \
-                        next_zone.name != self.end_name:
+                if next_zone.zone_t == "restricted":
 
                     drone.status = "in_transit"
                     current_zone.current_drones -= 1
