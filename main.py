@@ -52,6 +52,10 @@ if __name__ == "__main__":
         sim.drones = drones
         sim.run()
         print(f"num_turns: {sim.current_turn}")
+    except PermissionError:
+        print(f"Error: 'Nice try but I catch that' Permission denied: {path}")
+    except FileNotFoundError:
+        print("Error: 'Bruuh :(' write path correctly ")
     except Exception as e:
         print(e)
         sys.exit(1)

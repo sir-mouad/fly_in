@@ -29,8 +29,10 @@ class Parse:
         index = 0
         with open(path, "r") as f:
             for line in f:
+
                 if line.startswith("#") or line.strip() == "":
                     continue
+
                 elif line.startswith("nb_drones"):
                     index += 1
                     match = re.fullmatch(r"nb_drones:\s*(\d+)", line.strip())
@@ -41,6 +43,7 @@ class Parse:
                     if not match:
                         raise ValueError("Error: nb_drones wrong")
                     nb_drones = int(match.group(1))
+
                 elif line.startswith(("start_hub", "hub", "end_hub")):
                     index += 1
                     match = re.fullmatch(
@@ -54,10 +57,23 @@ class Parse:
                         for token in attr_str.split():
                             match = re.fullmatch(r"(\w+)=(-?\w+)", token)
                             if not match:
-                                raise ValueError(f"Invalid attr: {token!r}"
+                                raise ValueError(f"Invalid attr: {token} "
                                                  f"in <<{line.strip()}")
                             key, value = match.groups()
+                            if key in attrs:
+                                raise ValueError(f"Error: use {key} twice"
+                                                 f" in <<{line.strip()}>>")
                             attrs[key] = value
+                    if len(attrs) != 0:
+                        j = 0
+                        supported_attrs: list[str] = [
+                            "color", "zone", "max_drones"]
+                        for attr in attrs:
+                            if attr in supported_attrs:
+                                j += 1
+                        if j < len(attrs):
+                            raise ValueError("Error: insupported attrs in "
+                                             f"<<{line.strip()}>>")
                     if "max_drones" in attrs:
                         try:
                             attrs["max_drones"] = int(attrs["max_drones"])
@@ -85,6 +101,7 @@ class Parse:
                     self.check_coordinates(hubs, x, y)
                     hubs[name] = {"prefix": prefix, "x": int(
                         x), "y": int(y), "attrs": attrs}
+
                 elif line.startswith("connection"):
                     index += 1
                     match = re.fullmatch(
@@ -95,13 +112,13 @@ class Parse:
                     zone_a, zone_b, attr_str = match.groups()
                     attrs_con: dict[str, str | int] = {}
                     if attr_str:
-                        for token in attr_str.split():
-                            match = re.fullmatch(r"(\w+)=(-?\d+)", token)
-                            if not match:
-                                raise ValueError(f"Invalid attr: {token!r}"
-                                                 f"in <<{line.strip()}>>")
-                            key, value = match.groups()
-                            attrs_con[key] = value
+                        match = re.fullmatch(
+                            r"(max_link_capacity)=(-?\d+)", attr_str)
+                        if not match:
+                            raise ValueError(f"Invalid attr: {attr_str} "
+                                             f"in <<{line.strip()}>>")
+                        key, value = match.groups()
+                        attrs_con[key] = value
                     if "max_link_capacity" in attrs_con:
                         attrs_con["max_link_capacity"] = int(
                             attrs_con["max_link_capacity"])
@@ -124,6 +141,7 @@ class Parse:
                     connections[f"{zone_a}-{zone_b}"] = {"zone_a": zone_a,
                                                          "zone_b": zone_b,
                                                          "attrs": attrs_con}
+
                 else:
                     raise ValueError(
                         f"Error: something wrong in <<{line.strip()}>>")
